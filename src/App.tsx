@@ -132,24 +132,12 @@ function SetupNeeded(){
   </div>;
 }
 
+
 function Tabs({tabs, render}:{tabs:{key:string,label:string}[]; render:(k:string)=>React.ReactNode}){
   const [active,setActive]=useState(tabs[0]?.key ?? 'movements');
 
-  // --- Swipe support on mobile for "carousel" experience ---
-  const touchStartX = useRef<number | null>(null);
-  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current == null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX.current;
-    const order = tabs.map(t=>t.key);
-    const idx = Math.max(0, order.indexOf(active));
-    if (dx <= -60 && idx < order.length - 1) setActive(order[idx+1]);
-    if (dx >= 60 && idx > 0) setActive(order[idx-1]);
-    touchStartX.current = null;
-  };
-
   return <div>
-    {/* Horizontális "carousel" a tab gombokhoz mobilon */}
+    {/* Csak a tab gombsor legyen csúsztatható mobilon */}
     <div className="flex gap-2 bg-[#eef2f7] p-1.5 rounded-lg mb-3 overflow-x-auto no-scrollbar snap-x md:snap-none">
       {tabs.map(t=> (
         <button
@@ -161,11 +149,13 @@ function Tabs({tabs, render}:{tabs:{key:string,label:string}[]; render:(k:string
         </button>
       ))}
     </div>
-    {/* Tartalom – mobilon swipe-olható balra/jobbra */}
-    <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    {/* Tartalom – nem vált tabot swipe-ra */}
+    <div>
       {render(active)}
     </div>
   </div>;
+}
+
 }
 
 function MovementEntry({ user, partners, crateTypes, onAdd }:{ user: User; partners: Partner[]; crateTypes: CrateType[]; onAdd: (row: Omit<Movement,'id'|'created_at'>)=> void | Promise<void>; }){
